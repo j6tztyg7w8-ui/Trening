@@ -137,6 +137,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .ex-fields { display: grid; gap: 12px; }
 .ex-fields label { font-size: 15px; color: var(--ink); }
 .lastx { font-size: 12px; font-weight: 500; color: var(--muted); }
+.merke { display: inline-block; font-size: 11px; font-weight: 700; color: #1a0d03; background: #fdba74; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+.ex-row .neste { grid-column: 1 / -1; font-size: 12px; color: var(--ink); }
+.pe-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pe-head h1 { font-size: 22px; }
+.pe-link { all: unset; cursor: pointer; font-size: 16px; font-weight: 600; color: var(--accent); padding: 6px 2px; }
+.pe-link.strong { font-weight: 800; }
+.pe-day { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 15px; font-weight: 600; color: var(--ink); }
+.pe-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); width: 100%; }
+.pe-row strong { flex: 1; font-size: 16px; }
+.pe-ex { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.pe-ex .flds { display: grid; gap: 6px; min-width: 0; }
+.pe-ex .acts { display: flex; flex-direction: column; gap: 4px; }
+.pe-ex .acts button { all: unset; cursor: pointer; width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--field); border: 1px solid var(--field-border); font-size: 15px; }
+.pe-ex .acts button.del { color: var(--danger); }
+.pe-ex input, .pe-ex select { padding: 8px 10px; font-size: 15px; border-radius: 12px; }
+.edit-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--chip); border: 1px solid var(--glass-border); }
 .annet-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: end; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
 @media (max-width: 460px) { .annet-row { grid-template-columns: minmax(0, 1fr) auto; } .annet-row .sett { grid-column: 1 / -1; grid-row: 2; } }
 .btn { all: unset; box-sizing: border-box; text-align: center; padding: 14px 18px; border-radius: 18px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 17px; cursor: pointer; }
@@ -206,9 +222,18 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 
 <!-- PROGRAM -->
 <section class="panel" id="tab-program" aria-labelledby="h-program">
-  <header><h1 id="h-program">Program</h1><p class="sub" id="program-sub">Fem økter i uka</p></header>
+  <header style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+    <div><h1 id="h-program">Program</h1><p class="sub" id="program-sub">Fem økter i uka</p></div>
+    <button type="button" class="edit-btn" id="prog-edit-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Rediger</button>
+  </header>
+  <p class="status" id="prog-status" role="status"></p>
   <nav class="week glass" id="week" aria-label="Uka"></nav>
   <div id="sessions" class="panel"></div>
+</section>
+
+<!-- REDIGER PROGRAM -->
+<section class="panel" id="tab-progedit" aria-label="Rediger program" hidden>
+  <div id="progedit" class="panel"></div>
 </section>
 
 <!-- LOGG -->
@@ -266,10 +291,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 
 <!-- ANNET -->
 <section class="panel" id="tab-annet" aria-labelledby="h-annet" hidden>
-  <header><h1 id="h-annet">Annet</h1><p class="sub">Lagring, kosthold og forklaring</p></header>
+  <header><h1 id="h-annet">Annet</h1><p class="sub">Lagring og forklaring</p></header>
   <div class="seg" role="tablist" aria-label="Annet">
     <button type="button" role="tab" id="seg-lag" aria-selected="true" aria-controls="sub-lag">Lagring</button>
-    <button type="button" role="tab" id="seg-kost" aria-selected="false" aria-controls="sub-kost">Kosthold</button>
     <button type="button" role="tab" id="seg-forkl" aria-selected="false" aria-controls="sub-forkl">Forklaring</button>
   </div>
 
@@ -373,34 +397,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 
   </div>
 
-  <!-- Kosthold -->
-  <div id="sub-kost" class="panel" role="tabpanel" aria-labelledby="seg-kost" hidden>
-    <div class="ktiles">
-      <div class="tile glass"><span class="tag">Protein</span><span class="v">110–150 g</span><span class="l">1,6–2,2 g per kg</span></div>
-      <div class="tile glass"><span class="tag">Energi</span><span class="v">2500–2900</span><span class="l">kcal per dag</span></div>
-      <div class="tile glass"><span class="tag">Karbohydrat</span><span class="v">280–410 g</span><span class="l">4–6 g per kg</span></div>
-      <div class="tile glass"><span class="tag">Fett</span><span class="v">55–70 g</span><span class="l">0,8–1 g per kg</span></div>
-    </div>
-    <div class="card glass prose">
-      <h3>Protein er det viktigste</h3>
-      <p>Fordel det på 4–5 måltider med 25–40 g hver, og få i deg et proteinrikt måltid innen et par timer etter økta.</p>
-      <ul><li>150 g kyllingfilet: ca. 35 g</li><li>150 g laks: ca. 30 g</li><li>200 g cottage cheese: ca. 25 g</li><li>170 g skyr: ca. 19 g</li><li>3 egg: ca. 19 g</li><li>Et stort glass melk: ca. 10–12 g</li></ul>
-    </div>
-    <div class="card glass prose">
-      <h3>Hvor mye energi</h3>
-      <p>Spis rundt vedlikeholdsnivå, eller 200–300 kcal over hvis målet er mest muskler. Vei deg 3–4 morgener i uka og følg snittet. Stiger det mer enn ca. 0,5 kg i måneden, spis litt mindre.</p>
-    </div>
-    <div class="card glass prose">
-      <h3>Eksempeldag, ca. 140 g protein</h3>
-      <ul><li><strong>Frokost:</strong> 3 egg, 2 brødskiver, et glass melk</li><li><strong>Lunsj:</strong> 150 g kylling med ris og grønnsaker</li><li><strong>Mellommåltid:</strong> 170 g skyr med bær og müsli</li><li><strong>Middag:</strong> 150 g laks med poteter og salat</li><li><strong>Kveld:</strong> 200 g cottage cheese med frukt</li></ul>
-    </div>
-    <div class="card glass prose">
-      <h3>Tillegg</h3>
-      <ul><li><strong>Kreatin,</strong> 3–5 g hver dag, har best dokumentasjon for styrke. Valgfritt.</li><li><strong>Proteinpulver</strong> er praktisk, men ikke nødvendig.</li><li><strong>Vann:</strong> jevnt gjennom dagen, mer på treningsdager.</li></ul>
-      <p class="small">Beregnet for ca. 69 kg. Estimater, ikke eksakte krav.</p>
-    </div>
-  </div>
-
   <!-- Forklaring -->
   <div id="sub-forkl" class="panel" role="tabpanel" aria-labelledby="seg-forkl" hidden>
     <div class="card glass prose"><h3>Push, pull og bein</h3><p>Push er øvelser der du skyver vekten fra deg: bryst, skuldre og triceps. Pull er der du drar vekten mot deg: rygg og biceps. Muskler som samarbeider trenes samme dag, og hviler mens du trener noe annet.</p></div>
@@ -425,10 +421,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 <script>
 "use strict";
 /* =====================================================================
-   PROGRAMMET – ENDRE HER
-   Hver øvelse er [navn, sett × reps, startvekt].
+   STARTPROGRAMMET
+   Brukes bare første gang appen åpnes. Etterpå redigerer du programmet
+   i appen (Program › Rediger), og det lagres på telefonen og i iCloud-filen.
+   Hver øvelse er [navn, sett × reps, startvekt, merkelapp].
    ===================================================================== */
-const PLAN = {
+let PLAN = {
   "push-a": { navn: "Push A", type: "push", tag: "Tung bryst", ovelser: [
     ["Benkpress", "4 × 5–6", "45 kg"], ["Skulderpress", "3 × 6–8", "25 kg"], ["Skrå hantelpress", "3 × 8–10", "15 kg"],
     ["Sidehev kabel", "3 × 12–15", "5 kg"], ["Triceps pushdown", "3 × 10–12", "15 kg"], ["Magemaskin", "3 × 12–15", "35 kg"]] },
@@ -449,10 +447,10 @@ const PLAN = {
   "cardio": { navn: "Cardio", type: "cardio", tag: "", hidden: true, ovelser: [["Aktivitet", "", ""], ["Tid eller distanse", "", ""]] },
   "annet": { navn: "Annet", type: "other", tag: "Fra øvelsesbiblioteket", ovelser: [] }
 };
-const ORDER = ["push-a", "pull-a", "push-b", "pull-b", "bein", "loping"];
+let ORDER = ["push-a", "pull-a", "push-b", "pull-b", "bein", "loping"];
 /* Uka, mandag først. key = økta den dagen, null = hvile */
-const WEEK = [
-  { d: "Man", key: "annet", w: "Perf." }, { d: "Tir", key: null, w: "Hvile" }, { d: "Ons", key: "pull-a", w: "Pull A" },
+let WEEK = [
+  { d: "Man", key: "annet", w: "Perf.", tittel: "Performance Strength" }, { d: "Tir", key: null, w: "Hvile" }, { d: "Ons", key: "pull-a", w: "Pull A" },
   { d: "Tor", key: "push-a", w: "Push A" }, { d: "Fre", key: "pull-b", w: "Pull B" }, { d: "Lør", key: "push-b", w: "Push B" }, { d: "Søn", key: "loping", w: "Løping" }
 ];
 const SUGGEST = ["Markløft", "Knebøy", "Rumensk markløft", "Utfall", "Pull-ups", "Dips", "Kettlebell swing", "Farmers walk", "Push-ups", "Planke", "Arnold press", "Kabelflyes", "Goblet squat", "Step-ups"];
@@ -569,13 +567,15 @@ function lastSettFor(navn, okt) {
 }
 
 /* ---------- Faner ---------- */
-const TABS = ["program", "logg", "historikk", "ovelser", "annet"];
+const TABS = ["program", "progedit", "logg", "historikk", "ovelser", "annet"];
 let current = null; const scrollPos = {};
 function showTab(name) {
   if (!TABS.includes(name)) name = "program";
   if (current && current !== name) scrollPos[current] = window.scrollY;
   TABS.forEach((t) => { $("tab-" + t).hidden = t !== name; });
-  document.querySelectorAll(".tabbar button").forEach((b) => b.setAttribute("aria-selected", b.dataset.go === name ? "true" : "false"));
+  const sel = name === "progedit" ? "program" : name;
+  document.querySelectorAll(".tabbar button").forEach((b) => b.setAttribute("aria-selected", b.dataset.go === sel ? "true" : "false"));
+  if (name === "progedit" && !editProg) startProgEdit();
   if (current !== name) window.scrollTo(0, scrollPos[name] || 0);
   current = name;
   try { localStorage.setItem("tl-fane", name); } catch (e) {}
@@ -594,19 +594,20 @@ function renderProgram() {
     const b = el("button"); b.type = "button";
     if (i === ti) { b.className = "today"; b.setAttribute("aria-current", "date"); }
     b.appendChild(el("span", "d", w.d)); b.appendChild(el("span", "dot " + (w.key ? planOf(w.key).type : "rest"))); b.appendChild(el("span", "w", w.w));
-    b.setAttribute("aria-label", w.d + ": " + (w.key === "annet" ? "Performance Strength" : w.w));
+    b.setAttribute("aria-label", w.d + ": " + (w.key === "annet" ? (w.tittel || "Annet") : w.w));
     b.addEventListener("click", () => { const t = w.key && $("ses-" + w.key); if (t) { t.open = true; t.scrollIntoView({ behavior: "smooth", block: "start" }); } });
     week.appendChild(b);
   });
   const todayKey = WEEK[ti].key;
-  $("program-sub").textContent = todayKey === "annet" ? "I dag: Performance Strength" : todayKey ? "I dag: " + planOf(todayKey).navn : "I dag: hviledag";
+  const todayTitle = todayKey === "annet" ? (WEEK[ti].tittel || "Annet") : todayKey ? planOf(todayKey).navn : "hviledag";
+  $("program-sub").textContent = "I dag: " + todayTitle;
   const box = $("sessions"), open = {};
   box.querySelectorAll("details").forEach((d) => { open[d.id] = d.open; });
   box.textContent = "";
   if (todayKey === "annet") {
     const c = el("div", "card glass other");
-    c.appendChild(el("span", "tag", "I dag · mandag")); c.appendChild(el("h2", null, "Performance Strength"));
-    c.appendChild(el("p", "note", "Bein og skulderpress i timen. Logg den under «Annet» med øvelser fra biblioteket."));
+    c.appendChild(el("span", "tag", "I dag")); c.appendChild(el("h2", null, todayTitle));
+    c.appendChild(el("p", "note", "Logg den under «Annet» med øvelser fra biblioteket."));
     box.appendChild(c);
   }
   ORDER.forEach((key) => {
@@ -625,8 +626,13 @@ function renderProgram() {
     else {
       p.ovelser.forEach((o) => {
         const r = el("div", "ex-row");
-        r.appendChild(el("span", null, o[0])); r.appendChild(el("span", "sr", o[1])); r.appendChild(el("span", "kg", o[2]));
-        const last = lastSettFor(o[0]); if (last) r.appendChild(el("span", "last", "Sist: " + last));
+        const nm = el("span", null, o[0]); if (o[3]) nm.appendChild(el("span", "merke", o[3]));
+        r.appendChild(nm); r.appendChild(el("span", "sr", o[1])); r.appendChild(el("span", "kg", ""));
+        const last = lastSettFor(o[0], key) || lastSettFor(o[0]);
+        if (last) {
+          r.appendChild(el("span", "last", "Sist: " + last));
+          const nx = anbefaling(o[1], last); if (nx) r.appendChild(el("span", "neste", "Neste: " + nx));
+        } else if (o[2]) r.appendChild(el("span", "last", "Ingen logg ennå · startvekt " + o[2]));
         body.appendChild(r);
       });
       if (key === "bein") body.appendChild(el("p", "note", "Mandager dekker Performance Strength beina. Bruk denne hvis du trener bein på egen hånd."));
@@ -638,7 +644,12 @@ function renderProgram() {
 /* ---------- Logg ---------- */
 const form = $("log-form"), fDate = $("f-date"), fOkt = $("f-okt"), fNote = $("f-note"), fSted = $("f-sted");
 const fSave = $("f-save"), fStatus = $("f-status"), exBox = $("ex-fields");
-Object.keys(PLAN).forEach((k) => { if (PLAN[k].hidden) return; const o = el("option", null, PLAN[k].navn); o.value = k; fOkt.appendChild(o); });
+function buildOktOptions() {
+  const cur = fOkt.value; fOkt.textContent = "";
+  ORDER.concat(["annet"]).forEach((k) => { if (!PLAN[k] || PLAN[k].hidden) return; const o = el("option", null, PLAN[k].navn); o.value = k; fOkt.appendChild(o); });
+  if (cur && PLAN[cur] && !PLAN[cur].hidden) fOkt.value = cur;
+}
+buildOktOptions();
 function defaultKey(s) { return WEEK[weekIdx(parseISO(s))].key || "loping"; }
 let lopInne = true;
 function renderLoping() {
@@ -653,7 +664,7 @@ function renderLoping() {
   });
   exBox.appendChild(seg);
   const row = el("div", "row2");
-  [["Tid", "Tid", "f.eks. 42.54"], ["Distanse", "Distanse (km)", "f.eks. 6,01"]].forEach((f) => {
+  [["Tid", "Tid", "f.eks. 42,54"], ["Distanse", "Distanse (km)", "f.eks. 6,01"]].forEach((f) => {
     const lab = el("label"); lab.setAttribute("for", "lp-" + f[0]); lab.appendChild(document.createTextNode(f[1]));
     const i = el("input"); i.type = "text"; i.id = "lp-" + f[0]; i.dataset.navn = f[0]; i.inputMode = "decimal"; i.autocomplete = "off"; i.placeholder = f[2]; i.value = old[f[0]] || "";
     i.addEventListener("input", updTempo); lab.appendChild(i); row.appendChild(lab);
@@ -662,7 +673,7 @@ function renderLoping() {
   const tb = el("div", "tempo-box"); tb.id = "lp-tempo"; exBox.appendChild(tb);
   const last = entries.find((e) => e.okt === "loping" && e.id !== editingId && (e.tittel || "") === (lopInne ? "Inne" : "Ute"));
   if (last) { const d = lopData(last); exBox.appendChild(el("p", "small", "Sist (" + (lopInne ? "inne" : "ute") + "): " + [d.tid, d.km, d.tempo].filter(Boolean).join(" · "))); }
-  exBox.appendChild(el("p", "small", "Tid skrives som minutter.sekunder, f.eks. 42.54, eller t:mm:ss for lange turer."));
+  exBox.appendChild(el("p", "small", "Tid skrives som minutter,sekunder, f.eks. 42,54. Over en time: t,mm,ss, f.eks. 1,05,30."));
   updTempo();
 }
 function updTempo() {
@@ -679,7 +690,7 @@ function renderFields() {
   exBox.textContent = "";
   planOf(key).ovelser.forEach((o, i) => {
     const navn = o[0], id = "ex-" + key + "-" + i, lab = el("label"); lab.setAttribute("for", id);
-    lab.appendChild(document.createTextNode(navn));
+    const ttl = el("span"); ttl.appendChild(document.createTextNode(navn)); if (o[3]) ttl.appendChild(el("span", "merke", o[3])); lab.appendChild(ttl);
     const last = lastSettFor(navn, key); if (last) lab.appendChild(el("span", "lastx", "Sist: " + last));
     const inp = el("input"); inp.type = "text"; inp.id = id; inp.dataset.navn = navn; inp.autocomplete = "off";
     inp.placeholder = key === "cardio" ? (i === 0 ? "f.eks. rolig løping" : "f.eks. 45 min / 8 km") : "vekt x reps, …";
@@ -737,7 +748,7 @@ function renderHint() {
 
 fDate.value = todayISO();
 fOkt.value = defaultKey(fDate.value);
-if (fOkt.value === "annet" && weekIdx(new Date()) === 0) annetTittel = "Performance Strength";
+if (fOkt.value === "annet") annetTittel = WEEK[weekIdx(new Date())].tittel || "";
 fDate.addEventListener("change", () => { if (!oktTouched && fDate.value) { fOkt.value = defaultKey(fDate.value); exBox.textContent = ""; renderFields(); } });
 fOkt.addEventListener("change", () => { oktTouched = true; editExtra = []; exBox.textContent = ""; renderFields(); });
 
@@ -794,7 +805,7 @@ function resetForm() {
   editingId = null; editExtra = []; oktTouched = false;
   fDate.value = todayISO(); fOkt.value = defaultKey(fDate.value);
   fSted.value = ""; fNote.value = ""; annetRows = [{ navn: "", sett: "" }];
-  annetTittel = (fOkt.value === "annet" && weekIdx(new Date()) === 0) ? "Performance Strength" : "";
+  annetTittel = fOkt.value === "annet" ? (WEEK[weekIdx(parseISO(fDate.value))].tittel || "") : "";
   exBox.textContent = ""; setEditMode(false); renderFields();
   clearDraft();
 }
@@ -948,13 +959,16 @@ function flat(s) { return String(s || "").replace(/\r\n?/g, "\n"); }
 /* Hele biblioteket skrives som én linje, med øvelsene skilt med « | » */
 function libRows(ts) { ts = ts || new Date().toISOString(); return [["BIBLIOTEK", ts.slice(0, 10), "BIBLIOTEK", "", "", lib.join(" | "), "", "", ts]]; }
 let libUnsent = false;
+/* Programmet lagres som én linje med Økt = PROGRAM, når du har endret det i appen */
+let progEndret = "", progUnsent = false, progIsDefault = true;
+function progRows(ts) { ts = ts || new Date().toISOString(); return [["PROGRAM", ts.slice(0, 10), "PROGRAM", "", "", JSON.stringify(currentProgram()), "", "", ts]]; }
 function entryRows(e) {
   const ov = (e.ovelser || []).filter((o) => o && o.sett);
   const base = [e.id, e.date, planOf(e.okt).navn, e.tittel || "", e.sted || ""], note = flat(e.notat), ts = e.opprettet || "";
   if (!ov.length) return [base.concat(["", "", note, ts])];
   return ov.map((o, i) => base.concat([o.navn, o.sett, i === 0 ? note : "", ts]));
 }
-function unsentCount() { return entries.filter((e) => !e.iFil).length + pendingDel.length + (libUnsent ? 1 : 0); }
+function unsentCount() { return entries.filter((e) => !e.iFil).length + pendingDel.length + (libUnsent ? 1 : 0) + (progUnsent ? 1 : 0); }
 function openShortcut(text) {
   location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(settings.snarvei.trim()) + "&input=text&text=" + encodeURIComponent(text);
 }
@@ -962,8 +976,8 @@ async function sendToFile(all, statusEl, msg) {
   if (!settings.snarvei.trim()) { say(statusEl, "Skriv inn navnet på snarveien under Annet › Lagring."); return; }
   const toSend = (all ? entries.slice() : entries.filter((e) => !e.iFil)).sort((a, b) => a.date !== b.date ? (a.date < b.date ? -1 : 1) : (a.opprettet < b.opprettet ? -1 : 1));
   const dels = pendingDel.slice();
-  const withLib = libUnsent || all;
-  if (!toSend.length && !dels.length && !withLib) { say(statusEl, "Alt er allerede sendt til filen."); return; }
+  const withLib = libUnsent || all, withProg = !progIsDefault && (progUnsent || all);
+  if (!toSend.length && !dels.length && !withLib && !withProg) { say(statusEl, "Alt er allerede sendt til filen."); return; }
   if (toSend.length > 150) { say(statusEl, "Det er for mange økter til å sende på én gang. Trykk «CSV» under Eksporter, og lagre filen som Treningslogg.csv i Snarveier-mappen i iCloud Drive."); return; }
   const lines = [];
   if (!headerSent) lines.push(csvLine(CSV_HEAD));
@@ -971,10 +985,12 @@ async function sendToFile(all, statusEl, msg) {
   const now = new Date().toISOString();
   dels.forEach((d) => lines.push(csvLine([d.id, d.date, "SLETTET", "", "", "", "", "", now])));
   if (withLib) libRows(now).forEach((r) => lines.push(csvLine(r)));
+  if (withProg) progRows(now).forEach((r) => lines.push(csvLine(r)));
   toSend.forEach((e) => { e.iFil = true; });
   await dbPut(toSend);
   pendingDel = []; await kvSet("slettKo", []);
   if (withLib) { libUnsent = false; await kvSet("bibUsendt", false); }
+  if (withProg) { progUnsent = false; await kvSet("progUsendt", false); }
   headerSent = true; await kvSet("header", true);
   lastSent = now; await kvSet("sistSendt", now);
   renderBackup();
@@ -1077,6 +1093,7 @@ function allRowsAsc(withLib) {
   const rows = [];
   entries.slice().sort((a, b) => a.date !== b.date ? (a.date < b.date ? -1 : 1) : (a.opprettet < b.opprettet ? -1 : 1)).forEach((e) => entryRows(e).forEach((r) => rows.push(r)));
   if (withLib) libRows().forEach((r) => rows.push(r));
+  if (withLib && !progIsDefault) progRows().forEach((r) => rows.push(r));
   return rows;
 }
 async function exportXlsx(statusEl) {
@@ -1196,12 +1213,13 @@ async function importRows(rows) {
   const get = (r, k) => (k in col && r[col[k]] != null) ? String(r[col[k]]).trim() : "";
   const hasId = "id" in col;
   if (hasId && !headerSent) { headerSent = true; await kvSet("header", true); }
-  const groups = new Map(), deleted = new Set(), libSnaps = {}; let prevKey = null, n = 0;
+  const groups = new Map(), deleted = new Set(), libSnaps = {}, progSnaps = []; let prevKey = null, n = 0;
   rows.slice(hi + 1).forEach((r) => {
     if (!r || !r.length) return;
     const id = get(r, "id"), oktName = get(r, "økt");
     if (id.startsWith("#")) return;
     if (get(r, "dato").toLowerCase() === "dato") return;
+    if (oktName === "PROGRAM") { progSnaps.push({ ts: get(r, "lagret"), json: get(r, "øvelse") }); return; }
     if (oktName === "BIBLIOTEK") { const ts = get(r, "lagret"); if (!libSnaps[ts]) libSnaps[ts] = []; get(r, "øvelse").split("|").map((x) => x.trim()).filter(Boolean).forEach((n) => libSnaps[ts].push(n)); return; }
     if (oktName === "SLETTET") { if (id) deleted.add(id); return; }
     const date = normDate(get(r, "dato")); if (!date) return;
@@ -1241,7 +1259,18 @@ async function importRows(rows) {
       renderLib(); if (fOkt.value === "annet") renderAnnet();
     }
   }
-  const libMsg = libAdded ? " " + plural(libAdded, "øvelse", "øvelser") + " lagt til i biblioteket." : "";
+  let libMsg = libAdded ? " " + plural(libAdded, "øvelse", "øvelser") + " lagt til i biblioteket." : "";
+  /* Programmet: nyeste versjon i filen brukes hvis den er nyere enn det appen har */
+  progSnaps.sort((a, b) => (a.ts < b.ts ? -1 : 1));
+  const ps = progSnaps[progSnaps.length - 1];
+  if (ps && (progIsDefault || ps.ts > progEndret)) {
+    let pj = null; try { pj = JSON.parse(ps.json); } catch (e) {}
+    if (pj && applyProgram(pj)) {
+      progIsDefault = false; progEndret = ps.ts; progUnsent = false;
+      await kvSet("program", pj); await kvSet("programEndret", progEndret); await kvSet("programStandard", false); await kvSet("progUsendt", false);
+      buildOktOptions(); renderAll(); libMsg += " Programmet ditt er hentet.";
+    }
+  }
   if (fresh.length) {
     await dbPut(fresh); entries = entries.concat(fresh); sortEntries(); await migrateCardio(); renderAll(); requestPersist();
     if (ghOn()) { await markDirty(); syncNow().catch(() => {}); }
@@ -1313,7 +1342,7 @@ function addToLib(name) {
 $("lib-form").addEventListener("submit", (ev) => { ev.preventDefault(); addToLib(libInput.value); });
 
 /* ---------- Annet: segmenter og innstillinger ---------- */
-const SEGS = [["seg-lag", "sub-lag"], ["seg-kost", "sub-kost"], ["seg-forkl", "sub-forkl"]];
+const SEGS = [["seg-lag", "sub-lag"], ["seg-forkl", "sub-forkl"]];
 SEGS.forEach((s) => $(s[0]).addEventListener("click", () => {
   SEGS.forEach((t) => { const on = t[0] === s[0]; $(t[0]).setAttribute("aria-selected", on ? "true" : "false"); $(t[1]).hidden = !on; });
   try { localStorage.setItem("tl-seg", s[0]); } catch (e) {}
@@ -1487,6 +1516,163 @@ $("gh-disc").addEventListener("click", () => {
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ghOn()) syncNow().catch(() => {}); });
 window.addEventListener("online", () => { if (ghOn()) syncNow().catch(() => {}); });
 
+/* ---------- Programmet: lagring og redigering ---------- */
+const DAYS = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"], DAYS_LONG = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"];
+const FIXED = ["annet", "loping", "cardio"];
+const TYPES = [["push", "Push"], ["pull", "Pull"], ["legs", "Bein"], ["other", "Annet"]];
+/* Lager et program-objekt av det appen bruker nå */
+function currentProgram() {
+  return {
+    okter: Object.keys(PLAN).filter((k) => !FIXED.includes(k)).map((k) => ({ key: k, navn: PLAN[k].navn, type: PLAN[k].type, tag: PLAN[k].tag || "", hidden: !!PLAN[k].hidden,
+      ovelser: PLAN[k].ovelser.map((o) => ({ navn: o[0], sr: o[1] || "", kg: o[2] || "", merke: o[3] || "" })) })),
+    order: ORDER.filter((k) => !FIXED.includes(k)),
+    uke: WEEK.map((w) => ({ key: w.key, tittel: w.tittel || "" }))
+  };
+}
+/* Tar i bruk et program-objekt: bygger PLAN, ORDER og WEEK på nytt */
+function applyProgram(p) {
+  if (!p || !Array.isArray(p.okter) || !Array.isArray(p.uke) || p.uke.length !== 7) return false;
+  const np = {};
+  p.okter.forEach((o) => {
+    if (!o || !o.key || FIXED.includes(o.key)) return;
+    np[o.key] = { navn: String(o.navn || "Økt"), type: TYPES.some((t) => t[0] === o.type) ? o.type : "other", tag: String(o.tag || ""), hidden: !!o.hidden,
+      ovelser: (Array.isArray(o.ovelser) ? o.ovelser : []).filter((x) => x && String(x.navn || "").trim()).map((x) => [String(x.navn).trim(), String(x.sr || ""), String(x.kg || ""), String(x.merke || "")]) };
+  });
+  PLAN = Object.assign(np, { loping: PLAN.loping, cardio: PLAN.cardio, annet: PLAN.annet });
+  ORDER = (Array.isArray(p.order) ? p.order : []).filter((k) => np[k] && !np[k].hidden).concat(["loping"]);
+  WEEK = p.uke.map((u, i) => {
+    const key = u && u.key && PLAN[u.key] && !PLAN[u.key].hidden ? u.key : null;
+    const tittel = key === "annet" ? String((u && u.tittel) || "") : "";
+    return { d: DAYS[i], key, tittel, w: !key ? "Hvile" : key === "annet" ? (tittel ? tittel.split(/\s+/)[0].slice(0, 4) + "." : "Annet") : PLAN[key].navn };
+  });
+  return true;
+}
+async function saveProgram(p) {
+  if (!applyProgram(p)) return false;
+  progIsDefault = false; progEndret = new Date().toISOString(); progUnsent = true;
+  await kvSet("program", currentProgram()); await kvSet("programEndret", progEndret); await kvSet("programStandard", false); await kvSet("progUsendt", true);
+  buildOktOptions(); return true;
+}
+
+/* Anbefaling for neste økt: klarte du toppen av rep-spennet på alle arbeidssett, øk vekten */
+function anbefaling(sr, sist) {
+  const m = String(sr || "").match(/×\s*(\d+)(?:\s*[–-]\s*(\d+))?/); if (!m) return "";
+  const topp = +(m[2] || m[1]);
+  const sett = String(sist || "").split(/,\s+/).map((x) => x.trim().match(/^(\d+(?:[.,]\d+)?)\s*x\s*(\d+)/i)).filter(Boolean).map((x) => ({ kg: parseFloat(x[1].replace(",", ".")), reps: +x[2] }));
+  if (!sett.length) return "";
+  const maks = Math.max.apply(null, sett.map((x) => x.kg)), arbeid = sett.filter((x) => x.kg === maks);
+  const kg = (v) => String(Math.round(v * 100) / 100).replace(".", ",") + " kg";
+  if (arbeid.every((x) => x.reps >= topp)) return maks >= 20 ? "prøv " + kg(maks + 2.5) : "klarte " + topp + " reps – prøv neste vekt opp";
+  return kg(maks) + ", mål " + topp + " reps på alle sett";
+}
+
+/* ----- Redigering ----- */
+let editProg = null, editKey = null;
+function startProgEdit() { editProg = JSON.parse(JSON.stringify(currentProgram())); editKey = null; renderProgEdit(); }
+$("prog-edit-btn").addEventListener("click", () => { startProgEdit(); goTab("progedit"); window.scrollTo(0, 0); });
+function peOkt(k) { return editProg.okter.find((o) => o.key === k); }
+function peInput(val, ph, label, onInput) {
+  const i = el("input"); i.type = "text"; i.value = val || ""; i.placeholder = ph || ""; i.autocomplete = "off"; i.setAttribute("aria-label", label);
+  i.addEventListener("input", () => onInput(i.value)); return i;
+}
+function renderProgEdit() {
+  const box = $("progedit"); box.textContent = "";
+  if (!editProg) startProgEdit();
+  if (editKey) { renderOktEdit(box); return; }
+  const head = el("div", "pe-head");
+  const cancel = el("button", "pe-link", "Avbryt"); cancel.type = "button";
+  cancel.addEventListener("click", () => { editProg = null; goTab("program"); });
+  const save = el("button", "pe-link strong", "Lagre"); save.type = "button";
+  save.addEventListener("click", async () => {
+    if (await saveProgram(editProg)) {
+      editProg = null; renderAll(); goTab("program");
+      say($("prog-status"), "Programmet er lagret. Det skrives til iCloud-filen neste gang snarveien kjører.");
+    } else say($("pe-status"), "Noe er galt med programmet. Prøv igjen.");
+  });
+  head.appendChild(cancel); head.appendChild(el("h1", null, "Rediger program")); head.appendChild(save);
+  box.appendChild(head);
+  const st = el("p", "status"); st.id = "pe-status"; st.setAttribute("role", "status"); box.appendChild(st);
+
+  const uke = el("div", "card glass"); uke.appendChild(el("h3", null, "Ukeplan"));
+  const opts = [["", "Hvile"]].concat(editProg.order.filter((k) => peOkt(k) && !peOkt(k).hidden).map((k) => [k, peOkt(k).navn]), [["annet", "Annet (fra biblioteket)"], ["loping", "Løping"]]);
+  editProg.uke.forEach((u, i) => {
+    const lab = el("label", "pe-day"); lab.setAttribute("for", "pe-day-" + i); lab.appendChild(document.createTextNode(DAYS_LONG[i]));
+    const sel = el("select"); sel.id = "pe-day-" + i;
+    opts.forEach((o) => { const op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
+    sel.value = u.key || "";
+    sel.addEventListener("change", () => { editProg.uke[i] = { key: sel.value || null, tittel: sel.value === "annet" ? (u.tittel || "") : "" }; renderProgEdit(); });
+    lab.appendChild(sel); uke.appendChild(lab);
+    if (u.key === "annet") uke.appendChild(peInput(u.tittel, "Navn på timen, f.eks. Performance Strength", "Navn på " + DAYS_LONG[i] + "-timen", (v) => { editProg.uke[i].tittel = v; }));
+  });
+  box.appendChild(uke);
+
+  const ok = el("div", "card glass"); ok.appendChild(el("h3", null, "Økter"));
+  editProg.order.forEach((k) => {
+    const o = peOkt(k); if (!o || o.hidden) return;
+    const b = el("button", "pe-row"); b.type = "button";
+    b.appendChild(el("span", "dot " + o.type)); b.appendChild(el("strong", null, o.navn)); b.appendChild(el("span", "small", plural(o.ovelser.length, "øvelse", "øvelser")));
+    b.appendChild(chevron());
+    b.addEventListener("click", () => { editKey = k; renderProgEdit(); window.scrollTo(0, 0); });
+    ok.appendChild(b);
+  });
+  const add = el("button", "pe-link", "+ Ny økt"); add.type = "button";
+  add.addEventListener("click", () => {
+    const k = "okt-" + uid(); editProg.okter.push({ key: k, navn: "Ny økt", type: "other", tag: "", hidden: false, ovelser: [] }); editProg.order.push(k);
+    editKey = k; renderProgEdit(); window.scrollTo(0, 0);
+  });
+  ok.appendChild(add); box.appendChild(ok);
+  box.appendChild(el("p", "small", "Løping og Annet er faste og kan ikke redigeres her. Endringer lagres først når du trykker Lagre."));
+}
+function renderOktEdit(box) {
+  const o = peOkt(editKey); if (!o) { editKey = null; renderProgEdit(); return; }
+  const head = el("div", "pe-head");
+  const back = el("button", "pe-link", "‹ Program"); back.type = "button";
+  back.addEventListener("click", () => { o.ovelser = o.ovelser.filter((x) => String(x.navn || "").trim()); editKey = null; renderProgEdit(); window.scrollTo(0, 0); });
+  head.appendChild(back); head.appendChild(el("h1", null, o.navn || "Økt")); head.appendChild(el("span", null, ""));
+  box.appendChild(head);
+
+  const info = el("div", "card glass");
+  const r2 = el("div", "row2");
+  const l1 = el("label"); l1.appendChild(document.createTextNode("Navn")); l1.appendChild(peInput(o.navn, "f.eks. Push A", "Navn på økta", (v) => { o.navn = v; })); r2.appendChild(l1);
+  const l2 = el("label"); l2.appendChild(document.createTextNode("Beskrivelse")); l2.appendChild(peInput(o.tag, "f.eks. Tung bryst", "Beskrivelse", (v) => { o.tag = v; })); r2.appendChild(l2);
+  info.appendChild(r2);
+  const lt = el("label"); lt.setAttribute("for", "pe-type"); lt.appendChild(document.createTextNode("Type (farge)"));
+  const ts = el("select"); ts.id = "pe-type"; TYPES.forEach((t) => { const op = el("option", null, t[1]); op.value = t[0]; ts.appendChild(op); }); ts.value = o.type;
+  ts.addEventListener("change", () => { o.type = ts.value; }); lt.appendChild(ts); info.appendChild(lt);
+  box.appendChild(info);
+
+  const list = el("div", "card glass"); list.appendChild(el("h3", null, "Øvelser"));
+  o.ovelser.forEach((x, i) => {
+    const row = el("div", "pe-ex"), f = el("div", "flds");
+    f.appendChild(peInput(x.navn, "Navn på øvelsen", "Øvelse " + (i + 1), (v) => { x.navn = v; }));
+    const r = el("div", "row2");
+    r.appendChild(peInput(x.sr, "Sett × reps, f.eks. 3 × 8–10", "Sett og reps for øvelse " + (i + 1), (v) => { x.sr = v; }));
+    r.appendChild(peInput(x.kg, "Startvekt (valgfri)", "Startvekt for øvelse " + (i + 1), (v) => { x.kg = v; }));
+    f.appendChild(r);
+    f.appendChild(peInput(x.merke, "Merkelapp, f.eks. Sittende · hantel", "Merkelapp for øvelse " + (i + 1), (v) => { x.merke = v; }));
+    const a = el("div", "acts");
+    const mk = (txt, lbl, fn, cls) => { const b = el("button", cls || null, txt); b.type = "button"; b.setAttribute("aria-label", lbl); b.addEventListener("click", fn); a.appendChild(b); };
+    mk("↑", "Flytt opp", () => { if (i > 0) { o.ovelser.splice(i - 1, 0, o.ovelser.splice(i, 1)[0]); renderProgEdit(); } });
+    mk("↓", "Flytt ned", () => { if (i < o.ovelser.length - 1) { o.ovelser.splice(i + 1, 0, o.ovelser.splice(i, 1)[0]); renderProgEdit(); } });
+    mk("✕", "Fjern øvelse " + (i + 1), () => { o.ovelser.splice(i, 1); renderProgEdit(); }, "del");
+    row.appendChild(f); row.appendChild(a); list.appendChild(row);
+  });
+  const add = el("button", "pe-link", "+ Legg til øvelse"); add.type = "button";
+  add.addEventListener("click", () => { o.ovelser.push({ navn: "", sr: "3 × 8–10", kg: "", merke: "" }); renderProgEdit(); const ins = $("progedit").querySelectorAll(".pe-ex input"); if (ins.length) ins[ins.length - 4].focus(); });
+  list.appendChild(add); box.appendChild(list);
+
+  const del = el("button", "btn-ghost", "Slett økta"); del.type = "button"; del.style.justifySelf = "start";
+  del.addEventListener("click", () => {
+    if (!del.classList.contains("confirm")) { del.classList.add("confirm"); del.textContent = "Trykk igjen for å slette"; setTimeout(() => { del.classList.remove("confirm"); del.textContent = "Slett økta"; }, 4000); return; }
+    /* Økta skjules i stedet for å slettes, så gamle logger fortsatt får riktig navn */
+    o.hidden = true; editProg.order = editProg.order.filter((k) => k !== o.key);
+    editProg.uke = editProg.uke.map((u) => (u.key === o.key ? { key: null, tittel: "" } : u));
+    editKey = null; renderProgEdit();
+  });
+  box.appendChild(del);
+  box.appendChild(el("p", "small", "Gamle logger av denne økta blir liggende i Historikk."));
+}
+
 /* ---------- Gjør gamle cardio-økter om til Løping ---------- */
 async function migrateCardio() {
   const old = entries.filter((e) => e.okt === "cardio"); if (!old.length) return 0;
@@ -1527,8 +1713,11 @@ fSave.disabled = true;
 (async () => {
   try {
     idb = await openDb();
-    const [all, l, d, h, s, gd, gs, gx, le, bu] = await Promise.all([dbAll(), kvGet("bibliotek"), kvGet("slettKo"), kvGet("header"), kvGet("sistSendt"), kvGet("ghDirty"), kvGet("ghSist"), kvGet("ghSlett"), kvGet("bibliotekEndret"), kvGet("bibUsendt")]);
+    const [all, l, d, h, s, gd, gs, gx, le, bu, pg, pe, pstd, pu] = await Promise.all([dbAll(), kvGet("bibliotek"), kvGet("slettKo"), kvGet("header"), kvGet("sistSendt"), kvGet("ghDirty"), kvGet("ghSist"), kvGet("ghSlett"), kvGet("bibliotekEndret"), kvGet("bibUsendt"), kvGet("program"), kvGet("programEndret"), kvGet("programStandard"), kvGet("progUsendt")]);
     ghState.dirty = !!gd; ghState.last = gs || ""; ghDel = Array.isArray(gx) ? gx : []; libChanged = le || ""; libUnsent = !!bu;
+    if (pg && applyProgram(pg)) { progEndret = pe || ""; progIsDefault = pstd !== false; progUnsent = !!pu; }
+    else { await kvSet("program", currentProgram()); await kvSet("programStandard", true); }
+    buildOktOptions();
     entries = Array.isArray(all) ? all : []; sortEntries();
     lib = Array.isArray(l) ? l.filter((x) => typeof x === "string" && x) : [];
     pendingDel = Array.isArray(d) ? d : []; headerSent = !!h; lastSent = s || "";
